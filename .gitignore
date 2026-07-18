@@ -1,0 +1,37 @@
+# secrets & local config
+.env
+.env.local
+*.pem
+*.key
+kubeconfig
+application-local.*
+
+# java / gradle
+.gradle/
+build/
+
+# .net
+bin/
+obj/
+
+# dashboard
+node_modules/
+dist/
+coverage/
+
+# firmware / platformio
+.pio/
+
+# sonar
+.scannerwork/
+
+# ide
+.idea/
+.vscode/
+
+# os
+.DS_Store
+Thumbs.db
+
+# logs
+*.log
