@@ -6,7 +6,8 @@
 kubeconfig
 application-local.*
 
-# java / gradle
+# java / maven / gradle
+target/
 .gradle/
 build/
 
