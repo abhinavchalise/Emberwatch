@@ -1,0 +1,11 @@
+{
+  "type": "record", "name": "ActuationEvent", "namespace": "io.emberwatch.events",
+  "fields": [
+    { "name": "commandId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "deviceId", "type": "string" },
+    { "name": "ts", "type": { "type": "long", "logicalType": "timestamp-millis" } },
+    { "name": "actuator", "type": "io.emberwatch.events.Actuator" },
+    { "name": "reportedState", "type": "io.emberwatch.events.ActuatorState" },
+    { "name": "success", "type": "boolean" }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "type": "record", "name": "AlertEvent", "namespace": "io.emberwatch.events",
+  "fields": [
+    { "name": "alertId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "deviceId", "type": "string" },
+    { "name": "ts", "type": { "type": "long", "logicalType": "timestamp-millis" } },
+    { "name": "type", "type": { "type": "enum", "name": "AlertType",
+        "symbols": ["THERMAL_RATE", "THERMAL_ABS", "AIR_VOC", "AIR_PM", "DEVICE_OFFLINE"] } },
+    { "name": "severity", "type": { "type": "enum", "name": "Severity",
+        "symbols": ["WARNING", "ALERT"] } },
+    { "name": "value", "type": "double" },
+    { "name": "threshold", "type": "double" },
+    { "name": "state", "type": { "type": "enum", "name": "ConditionState",
+        "symbols": ["NORMAL", "WARNING", "ALERT", "COOLDOWN"] } },
+    { "name": "message", "type": "string" }
+  ]
+}

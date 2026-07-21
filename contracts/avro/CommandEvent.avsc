@@ -1,0 +1,11 @@
+{
+  "type": "record", "name": "CommandEvent", "namespace": "io.emberwatch.events",
+  "fields": [
+    { "name": "commandId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "deviceId", "type": "string" },
+    { "name": "ts", "type": { "type": "long", "logicalType": "timestamp-millis" } },
+    { "name": "actuator", "type": { "type": "enum", "name": "Actuator", "symbols": ["FAN"] } },
+    { "name": "desiredState", "type": { "type": "enum", "name": "ActuatorState", "symbols": ["ON", "OFF"] } },
+    { "name": "reason", "type": ["null", "string"], "default": null }
+  ]
+}
