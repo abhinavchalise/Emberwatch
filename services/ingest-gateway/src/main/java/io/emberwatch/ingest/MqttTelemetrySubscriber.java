@@ -1,5 +1,6 @@
 package io.emberwatch.ingest;
 
+import io.emberwatch.events.TelemetryEvent;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import java.util.UUID;
@@ -21,10 +22,15 @@ public class MqttTelemetrySubscriber {
   private static final String TOPIC_FILTER = "emberwatch/telemetry/+";
 
   private final MqttProperties properties;
+  private final TelemetryJsonParser parser;
+  private final TelemetryProducer producer;
   private MqttClient client;
 
-  public MqttTelemetrySubscriber(MqttProperties properties) {
+  public MqttTelemetrySubscriber(
+      MqttProperties properties, TelemetryJsonParser parser, TelemetryProducer producer) {
     this.properties = properties;
+    this.parser = parser;
+    this.producer = producer;
   }
 
   @PostConstruct
@@ -39,7 +45,12 @@ public class MqttTelemetrySubscriber {
 
   private void onMessage(String topic, MqttMessage message) {
     String deviceId = topic.substring(topic.lastIndexOf('/') + 1);
-    log.info("Received {} bytes of telemetry from device {}", message.getPayload().length, deviceId);
+    try {
+      TelemetryEvent event = parser.parse(deviceId, message.getPayload());
+      producer.send(event);
+    } catch (MalformedTelemetryException e) {
+      log.warn("Discarding malformed telemetry from device {}: {}", deviceId, e.getMessage());
+    }
   }
 
   @PreDestroy
