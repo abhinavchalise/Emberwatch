@@ -1,0 +1,17 @@
+version: "3"
+
+tasks:
+  up:
+    desc: Start the local dev stack (Kafka, Schema Registry, Mosquitto, Postgres)
+    cmds:
+      - docker compose -f infra/docker-compose.yml up -d
+
+  down:
+    desc: Stop the local dev stack
+    cmds:
+      - docker compose -f infra/docker-compose.yml down
+
+  topics:
+    desc: Create the 5 Kafka topics (idempotent)
+    cmds:
+      - ./infra/topics/create-topics.sh
