@@ -8,11 +8,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.HttpStatus;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 class IngestGatewayApplicationTests {
 
   @Autowired private TestRestTemplate restTemplate;
+  @MockitoBean private MqttTelemetrySubscriber mqttTelemetrySubscriber;
 
   @Test
   void healthEndpointReportsUp() {

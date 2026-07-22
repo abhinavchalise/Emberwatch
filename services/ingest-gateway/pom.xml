@@ -14,10 +14,19 @@
   <artifactId>ingest-gateway</artifactId>
   <packaging>jar</packaging>
 
+  <properties>
+    <paho.version>1.2.5</paho.version>
+  </properties>
+
   <dependencies>
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.paho</groupId>
+      <artifactId>org.eclipse.paho.mqttv5.client</artifactId>
+      <version>${paho.version}</version>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
