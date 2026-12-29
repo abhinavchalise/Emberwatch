@@ -1,5 +1,7 @@
 # Emberwatch
-Kafka-based safety platform that monitors a 3D-printer enclosure, detects thermal/air-quality anomalies, and controls an exhaust fan closed-loop
+
+Event-driven safety monitor for a 3D-printer enclosure. Sensor readings travel over MQTT into Kafka, where a stream-processing engine will detect overheating and send alerts.
+
 
 ## Quickstart
 
