@@ -15,6 +15,8 @@
     <spring-boot.version>3.5.3</spring-boot.version>
     <confluent-kafka-clients.version>8.2.2-ccs</confluent-kafka-clients.version>
     <testcontainers.version>1.21.4</testcontainers.version>
+    <spotless.version>3.12.0</spotless.version>
+    <google-java-format.version>2.0.0</google-java-format.version>
   </properties>
 
   <repositories>
@@ -52,4 +54,28 @@
     <module>contracts</module>
     <module>services/ingest-gateway</module>
   </modules>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>com.diffplug.spotless</groupId>
+        <artifactId>spotless-maven-plugin</artifactId>
+        <version>${spotless.version}</version>
+        <configuration>
+          <java>
+            <googleJavaFormat>
+              <version>${google-java-format.version}</version>
+            </googleJavaFormat>
+          </java>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>check</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>

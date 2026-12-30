@@ -33,7 +33,9 @@ public class MqttTelemetrySubscriber implements MqttCallback {
 
   @PostConstruct
   void connectAndSubscribe() throws MqttException {
-    client = new MqttClient(properties.uri(), "ingest-gateway-" + UUID.randomUUID(), new MemoryPersistence());
+    client =
+        new MqttClient(
+            properties.uri(), "ingest-gateway-" + UUID.randomUUID(), new MemoryPersistence());
     client.setCallback(this);
     MqttConnectionOptions options = new MqttConnectionOptions();
     options.setAutomaticReconnect(true);
@@ -49,7 +51,12 @@ public class MqttTelemetrySubscriber implements MqttCallback {
 
   @Override
   public void messageArrived(String topic, MqttMessage message) {
-    bridge.onMessage(topic, message.getPayload());
+    try {
+      bridge.onMessage(topic, message.getPayload());
+    } catch (RuntimeException e) {
+      // Paho swallows anything thrown here, so an unlogged failure is a silently lost reading.
+      log.error("Dropped a reading from {}", topic, e);
+    }
   }
 
   @Override

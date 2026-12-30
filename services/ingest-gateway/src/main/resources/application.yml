@@ -11,6 +11,9 @@ spring:
       value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
       properties:
         schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8081}
+        max.block.ms: 5000
+        # The Kafka 4 default drops cached topic metadata when the only broker stops, so sends fail
+        metadata.recovery.strategy: none
 
 mqtt:
   uri: ${MQTT_URI:tcp://localhost:1883}

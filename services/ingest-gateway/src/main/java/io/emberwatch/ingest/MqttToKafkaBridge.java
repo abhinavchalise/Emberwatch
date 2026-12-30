@@ -29,6 +29,10 @@ public class MqttToKafkaBridge {
 
   public void onMessage(String topic, byte[] payload) {
     String deviceId = topic.substring(topic.lastIndexOf('/') + 1);
+    if (deviceId.isBlank()) {
+      quarantine(deviceId, payload, "missing device id");
+      return;
+    }
     TelemetryEvent event;
     try {
       event = parser.parse(deviceId, payload);

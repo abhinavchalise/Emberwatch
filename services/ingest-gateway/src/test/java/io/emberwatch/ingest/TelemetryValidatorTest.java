@@ -12,26 +12,28 @@ class TelemetryValidatorTest {
 
   @Test
   void acceptsReadingWithinRanges() {
-    assertThat(validator.check(reading(1, 40.0, 30.0))).isEmpty();
+    assertThat(validator.check(reading(1, 40.0, 30.0, 1013.0))).isEmpty();
   }
 
   @Test
   void reportsEveryViolationInOneReading() {
-    assertThat(validator.check(reading(-1, 150.0, 101.0)))
+    assertThat(validator.check(reading(-1, 150.0, 101.0, -5.0)))
         .containsExactly(
             "tempC 150.0 outside -40.0..120.0",
             "humidityPct 101.0 outside 0.0..100.0",
+            "pressureHpa -5.0 outside 300.0..1100.0",
             "seq -1 is negative");
   }
 
-  private static TelemetryEvent reading(long seq, double tempC, double humidityPct) {
+  private static TelemetryEvent reading(
+      long seq, double tempC, double humidityPct, double pressureHpa) {
     return TelemetryEvent.newBuilder()
         .setDeviceId("printer-01")
         .setTs(Instant.now())
         .setSeq(seq)
         .setTempC(tempC)
         .setHumidityPct(humidityPct)
-        .setPressureHpa(1013.0)
+        .setPressureHpa(pressureHpa)
         .setVocOhms(120000L)
         .setFirmwareVersion("0.1.0")
         .build();

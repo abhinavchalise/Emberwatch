@@ -9,17 +9,18 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class TelemetryJsonParserTest {
 
   private final TelemetryJsonParser parser = new TelemetryJsonParser(new ObjectMapper());
 
   @Test
-  void mapsFullPayloadWithParticulateFields() throws MalformedTelemetryException {
+  void mapsFullPayload() throws MalformedTelemetryException {
     String json =
         "{\"deviceId\":\"sim-01\",\"seq\":7,\"tempC\":41.2,\"humidityPct\":33.5,"
-            + "\"pressureHpa\":1012.9,\"vocOhms\":118000,\"pm1\":3,\"pm2_5\":9,\"pm10\":12,"
-            + "\"firmwareVersion\":\"sim-1.0\"}";
+            + "\"pressureHpa\":1012.9,\"vocOhms\":118000,\"firmwareVersion\":\"sim-1.0\"}";
 
     var event = parser.parse("printer-01", json.getBytes(StandardCharsets.UTF_8));
 
@@ -29,24 +30,8 @@ class TelemetryJsonParserTest {
     assertThat(event.getHumidityPct()).isEqualTo(33.5);
     assertThat(event.getPressureHpa()).isEqualTo(1012.9);
     assertThat(event.getVocOhms()).isEqualTo(118000L);
-    assertThat(event.getPm1()).isEqualTo(3);
-    assertThat(event.getPm25()).isEqualTo(9);
-    assertThat(event.getPm10()).isEqualTo(12);
     assertThat(event.getFirmwareVersion()).hasToString("sim-1.0");
     assertThat(event.getTs()).isCloseTo(Instant.now(), within(500, ChronoUnit.MILLIS));
-  }
-
-  @Test
-  void leavesParticulateFieldsNullWhenAbsent() throws MalformedTelemetryException {
-    String json =
-        "{\"deviceId\":\"printer-01\",\"seq\":3,\"tempC\":40.0,\"humidityPct\":30.0,"
-            + "\"pressureHpa\":1013.0,\"vocOhms\":120000,\"firmwareVersion\":\"0.1.0\"}";
-
-    var event = parser.parse("printer-01", json.getBytes(StandardCharsets.UTF_8));
-
-    assertThat(event.getPm1()).isNull();
-    assertThat(event.getPm25()).isNull();
-    assertThat(event.getPm10()).isNull();
   }
 
   @Test
@@ -78,9 +63,24 @@ class TelemetryJsonParserTest {
         .isInstanceOf(MalformedTelemetryException.class);
   }
 
+  @ParameterizedTest
+  @ValueSource(strings = {"1.7", "99999999999999999999"})
+  void throwsOnCounterThatIsNotA64BitInteger(String seq) {
+    String json =
+        "{\"deviceId\":\"printer-01\",\"seq\":"
+            + seq
+            + ",\"tempC\":40.0,\"humidityPct\":30.0,"
+            + "\"pressureHpa\":1013.0,\"vocOhms\":120000,\"firmwareVersion\":\"0.1.0\"}";
+
+    assertThatThrownBy(() -> parser.parse("printer-01", json.getBytes(StandardCharsets.UTF_8)))
+        .isInstanceOf(MalformedTelemetryException.class)
+        .hasRootCauseMessage("seq must be a 64-bit integer");
+  }
+
   @Test
   void throwsOnInvalidJson() {
-    assertThatThrownBy(() -> parser.parse("printer-01", "not json".getBytes(StandardCharsets.UTF_8)))
+    assertThatThrownBy(
+            () -> parser.parse("printer-01", "not json".getBytes(StandardCharsets.UTF_8)))
         .isInstanceOf(MalformedTelemetryException.class);
   }
 }

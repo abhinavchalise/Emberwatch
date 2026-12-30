@@ -12,11 +12,9 @@ public class TelemetryValidator {
     List<String> violations = new ArrayList<>();
     requireWithin(violations, "tempC", event.getTempC(), -40, 120);
     requireWithin(violations, "humidityPct", event.getHumidityPct(), 0, 100);
+    requireWithin(violations, "pressureHpa", event.getPressureHpa(), 300, 1100);
     requireNonNegative(violations, "seq", event.getSeq());
     requireNonNegative(violations, "vocOhms", event.getVocOhms());
-    requireNonNegative(violations, "pm1", event.getPm1());
-    requireNonNegative(violations, "pm2_5", event.getPm25());
-    requireNonNegative(violations, "pm10", event.getPm10());
     return violations;
   }
 

@@ -27,9 +27,6 @@ public class TelemetryJsonParser {
           .setHumidityPct(requiredDouble(json, "humidityPct"))
           .setPressureHpa(requiredDouble(json, "pressureHpa"))
           .setVocOhms(requiredLong(json, "vocOhms"))
-          .setPm1(nullableInt(json, "pm1"))
-          .setPm25(nullableInt(json, "pm2_5"))
-          .setPm10(nullableInt(json, "pm10"))
           .setFirmwareVersion(requiredText(json, "firmwareVersion"))
           .build();
     } catch (IllegalArgumentException e) {
@@ -47,8 +44,8 @@ public class TelemetryJsonParser {
 
   private static long requiredLong(JsonNode json, String field) {
     JsonNode node = json.required(field);
-    if (!node.isNumber()) {
-      throw new IllegalArgumentException(field + " must be numeric");
+    if (!node.isIntegralNumber() || !node.canConvertToLong()) {
+      throw new IllegalArgumentException(field + " must be a 64-bit integer");
     }
     return node.longValue();
   }
@@ -67,16 +64,5 @@ public class TelemetryJsonParser {
       throw new IllegalArgumentException(field + " must be a string");
     }
     return node.textValue();
-  }
-
-  private static Integer nullableInt(JsonNode json, String field) {
-    JsonNode node = json.get(field);
-    if (node == null || node.isNull()) {
-      return null;
-    }
-    if (!node.isNumber()) {
-      throw new IllegalArgumentException(field + " must be numeric");
-    }
-    return node.intValue();
   }
 }
