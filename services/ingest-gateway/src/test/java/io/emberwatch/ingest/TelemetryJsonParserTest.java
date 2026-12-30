@@ -35,6 +35,34 @@ class TelemetryJsonParserTest {
   }
 
   @Test
+  void leavesPressureAndGasNullWhenAbsent() throws MalformedTelemetryException {
+    String json =
+        "{\"deviceId\":\"printer-01\",\"seq\":42,\"tempC\":41.0,\"humidityPct\":22.0,"
+            + "\"firmwareVersion\":\"0.1.0\"}";
+
+    var event = parser.parse("printer-01", json.getBytes(StandardCharsets.UTF_8));
+
+    assertThat(event.getPressureHpa()).isNull();
+    assertThat(event.getVocOhms()).isNull();
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"tempC", "humidityPct", "pressureHpa", "vocOhms"})
+  void throwsOnFailedSensorReadSentAsNull(String failedField) {
+    String json =
+        "{\"seq\":42,\"tempC\":41.0,\"humidityPct\":22.0,\"pressureHpa\":1013.0,"
+            + "\"vocOhms\":120000,\"firmwareVersion\":\"0.1.0\"}";
+    String failedRead =
+        json.replaceFirst("\"" + failedField + "\":[0-9.]+", "\"" + failedField + "\":null");
+
+    assertThatThrownBy(
+            () -> parser.parse("printer-01", failedRead.getBytes(StandardCharsets.UTF_8)))
+        .isInstanceOf(MalformedTelemetryException.class)
+        .rootCause()
+        .hasMessageStartingWith(failedField);
+  }
+
+  @Test
   void deviceIdParameterOverridesPayloadDeviceId() throws MalformedTelemetryException {
     String json =
         "{\"deviceId\":\"someone-else\",\"seq\":1,\"tempC\":40.0,\"humidityPct\":30.0,"

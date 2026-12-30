@@ -25,8 +25,9 @@ public class TelemetryJsonParser {
           .setSeq(requiredLong(json, "seq"))
           .setTempC(requiredDouble(json, "tempC"))
           .setHumidityPct(requiredDouble(json, "humidityPct"))
-          .setPressureHpa(requiredDouble(json, "pressureHpa"))
-          .setVocOhms(requiredLong(json, "vocOhms"))
+          // Absent = no such sensor. Present but null = a failed read, which must reach the DLQ.
+          .setPressureHpa(json.has("pressureHpa") ? requiredDouble(json, "pressureHpa") : null)
+          .setVocOhms(json.has("vocOhms") ? requiredLong(json, "vocOhms") : null)
           .setFirmwareVersion(requiredText(json, "firmwareVersion"))
           .build();
     } catch (IllegalArgumentException e) {

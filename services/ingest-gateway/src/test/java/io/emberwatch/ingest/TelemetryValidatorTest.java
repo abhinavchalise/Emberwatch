@@ -16,6 +16,15 @@ class TelemetryValidatorTest {
   }
 
   @Test
+  void acceptsReadingWithoutPressureOrGas() {
+    TelemetryEvent reading = reading(1, 40.0, 30.0, 1013.0);
+    reading.setPressureHpa(null);
+    reading.setVocOhms(null);
+
+    assertThat(validator.check(reading)).isEmpty();
+  }
+
+  @Test
   void reportsEveryViolationInOneReading() {
     assertThat(validator.check(reading(-1, 150.0, 101.0, -5.0)))
         .containsExactly(

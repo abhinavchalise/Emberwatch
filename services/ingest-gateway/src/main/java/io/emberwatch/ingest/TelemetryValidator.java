@@ -19,8 +19,8 @@ public class TelemetryValidator {
   }
 
   private static void requireWithin(
-      List<String> violations, String field, double value, double min, double max) {
-    if (value < min || value > max) {
+      List<String> violations, String field, Double value, double min, double max) {
+    if (value != null && (value < min || value > max)) {
       violations.add(field + " " + value + " outside " + min + ".." + max);
     }
   }

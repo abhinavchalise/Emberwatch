@@ -6,8 +6,8 @@
     { "name": "seq", "type": "long" },
     { "name": "tempC", "type": "double" },
     { "name": "humidityPct", "type": "double" },
-    { "name": "pressureHpa", "type": "double" },
-    { "name": "vocOhms", "type": "long" },
+    { "name": "pressureHpa", "type": ["null", "double"], "default": null },
+    { "name": "vocOhms", "type": ["null", "long"], "default": null },
     { "name": "firmwareVersion", "type": "string" }
   ]
 }
