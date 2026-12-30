@@ -54,19 +54,3 @@ services:
       - "1883:1883"
     volumes:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro,Z
-
-  postgres:
-    image: postgres:17
-    hostname: postgres
-    container_name: postgres
-    ports:
-      - "5432:5432"
-    environment:
-      POSTGRES_DB: emberwatch
-      POSTGRES_USER: emberwatch
-      POSTGRES_PASSWORD: emberwatch
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U emberwatch"]
-      interval: 5s
-      timeout: 5s
-      retries: 10

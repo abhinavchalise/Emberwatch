@@ -8,9 +8,6 @@
     { "name": "humidityPct", "type": "double" },
     { "name": "pressureHpa", "type": "double" },
     { "name": "vocOhms", "type": "long" },
-    { "name": "pm1", "type": ["null", "int"], "default": null },
-    { "name": "pm2_5", "type": ["null", "int"], "default": null },
-    { "name": "pm10", "type": ["null", "int"], "default": null },
     { "name": "firmwareVersion", "type": "string" }
   ]
 }

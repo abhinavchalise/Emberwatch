@@ -23,6 +23,4 @@ fourteen_days_ms=1209600000
 
 create_topic telemetry 6 "${seven_days_ms}"
 create_topic alerts 3 "${thirty_days_ms}"
-create_topic commands 3 "${thirty_days_ms}"
-create_topic actuation 3 "${thirty_days_ms}"
 create_topic telemetry.dlq 1 "${fourteen_days_ms}"

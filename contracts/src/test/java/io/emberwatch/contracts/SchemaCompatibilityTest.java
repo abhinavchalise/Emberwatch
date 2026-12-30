@@ -10,9 +10,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.confluent.kafka.schemaregistry.avro.AvroSchema;
 import io.confluent.kafka.schemaregistry.client.MockSchemaRegistryClient;
 import io.confluent.kafka.schemaregistry.client.SchemaRegistryClient;
-import io.emberwatch.events.ActuationEvent;
 import io.emberwatch.events.AlertEvent;
-import io.emberwatch.events.CommandEvent;
 import io.emberwatch.events.TelemetryEvent;
 import java.util.Map;
 import org.apache.avro.Schema;
@@ -28,9 +26,7 @@ class SchemaCompatibilityTest {
   private static Map<String, Schema> currentSchemas() {
     return Map.of(
         "telemetry-value", TelemetryEvent.getClassSchema(),
-        "alerts-value", AlertEvent.getClassSchema(),
-        "commands-value", CommandEvent.getClassSchema(),
-        "actuation-value", ActuationEvent.getClassSchema());
+        "alerts-value", AlertEvent.getClassSchema());
   }
 
   @BeforeEach
@@ -38,7 +34,8 @@ class SchemaCompatibilityTest {
     registryClient = new MockSchemaRegistryClient();
     for (var subjectAndSchema : currentSchemas().entrySet()) {
       registryClient.updateCompatibility(subjectAndSchema.getKey(), "BACKWARD");
-      registryClient.register(subjectAndSchema.getKey(), new AvroSchema(subjectAndSchema.getValue()));
+      registryClient.register(
+          subjectAndSchema.getKey(), new AvroSchema(subjectAndSchema.getValue()));
     }
   }
 
@@ -50,9 +47,25 @@ class SchemaCompatibilityTest {
   }
 
   @Test
+  void currentTelemetrySchemaReadsReadingsWrittenWithV1() throws Exception {
+    Schema v1;
+    try (var schemaFile = getClass().getResourceAsStream("/history/TelemetryEvent-v1.avsc")) {
+      v1 = new Schema.Parser().parse(schemaFile);
+    }
+    var v1Registry = new MockSchemaRegistryClient();
+    v1Registry.updateCompatibility("telemetry-value", "BACKWARD");
+    v1Registry.register("telemetry-value", new AvroSchema(v1));
+
+    assertTrue(
+        v1Registry.testCompatibility(
+            "telemetry-value", new AvroSchema(TelemetryEvent.getClassSchema())));
+  }
+
+  @Test
   void addingNullableFieldWithDefaultStaysBackwardCompatible() throws Exception {
     Schema evolved =
-        withExtraTelemetryField("{ \"name\": \"rssiDbm\", \"type\": [\"null\", \"int\"], \"default\": null }");
+        withExtraTelemetryField(
+            "{ \"name\": \"rssiDbm\", \"type\": [\"null\", \"int\"], \"default\": null }");
 
     assertTrue(registryClient.testCompatibility("telemetry-value", new AvroSchema(evolved)));
   }
@@ -65,7 +78,8 @@ class SchemaCompatibilityTest {
   }
 
   private static Schema withExtraTelemetryField(String fieldJson) throws Exception {
-    ObjectNode schemaNode = (ObjectNode) objectMapper.readTree(TelemetryEvent.getClassSchema().toString());
+    ObjectNode schemaNode =
+        (ObjectNode) objectMapper.readTree(TelemetryEvent.getClassSchema().toString());
     ArrayNode fields = (ArrayNode) schemaNode.get("fields");
     fields.add(objectMapper.readTree(fieldJson));
     return new Schema.Parser().parse(schemaNode.toString());
