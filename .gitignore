@@ -1,6 +1,5 @@
 # secrets & local config
-.env
-.env.local
+.env*
 *.pem
 *.key
 kubeconfig
@@ -15,13 +14,8 @@ build/
 bin/
 obj/
 
-# dashboard
-node_modules/
-dist/
-coverage/
-
-# firmware / platformio
-.pio/
+# firmware
+secrets.h*
 
 # sonar
 .scannerwork/
@@ -29,6 +23,7 @@ coverage/
 # ide
 .idea/
 .vscode/
+.claude/
 
 # os
 .DS_Store
